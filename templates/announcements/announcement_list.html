@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Announcements — WorkTracker{% endblock %}
+{% block page_title %}Company Announcements{% endblock %}
+{% block page_subtitle %}Latest updates and news from management{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+    <div class="card-title">Recent Announcements</div>
+    {% if user.is_owner or user.is_team_leader %}
+    <a href="{% url 'announcement_create' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-megaphone"></i> New Announcement
+    </a>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      {% for ann in announcements %}
+      <div style="background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0 0 8px 0; font-size:18px; color:#fff;">
+              {% if ann.priority == 'high' %}<i class="bi bi-exclamation-triangle-fill" style="color:var(--red-500); margin-right:8px;"></i>{% endif %}
+              {{ ann.title }}
+            </h3>
+            <div style="font-size:12px; color:var(--navy-400);">
+              <i class="bi bi-person-circle"></i> {{ ann.author.full_name }} • 
+              <i class="bi bi-clock"></i> {{ ann.created_at|timesince }} ago
+            </div>
+          </div>
+          <span class="badge {% if ann.priority == 'high' %}badge-danger{% elif ann.priority == 'medium' %}badge-warning{% else %}badge-info{% endif %}">{{ ann.get_priority_display }} Priority</span>
+        </div>
+        <div style="font-size:14px; color:var(--navy-100); line-height:1.6;">
+          {{ ann.content|linebreaks }}
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center; padding:40px; color:var(--navy-500);">
+        <i class="bi bi-bell-slash" style="font-size:32px; margin-bottom:12px; display:block;"></i>
+        No announcements found.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

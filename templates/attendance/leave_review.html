@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Review Leave — WorkTracker{% endblock %}
+{% block page_title %}Review Leave Request{% endblock %}
+
+{% block content %}
+<div style="max-width:600px;margin:0 auto;">
+  <div class="breadcrumb">
+    <a href="/attendance/leave/approvals/">Leave Approvals</a>
+    <span class="sep">/</span>
+    <span class="current">Review</span>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-header">
+      <div class="card-title"><i class="bi bi-envelope-paper" style="color:var(--amber-500);"></i> Leave Request Details</div>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">EMPLOYEE</div>
+          <div style="font-size:14px;font-weight:700;color:#fff;">{{ leave.employee.full_name }}</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">LEAVE TYPE</div>
+          <div style="font-size:14px;font-weight:700;color:#fff;">{{ leave.get_leave_type_display }}</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">DATE</div>
+          <div style="font-size:14px;font-weight:700;color:#fff;">{{ leave.date }}{% if leave.end_date %} → {{ leave.end_date }}{% endif %}</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">SUBMITTED</div>
+          <div style="font-size:14px;font-weight:700;color:#fff;">{{ leave.submitted_at|date:"M d, g:i A" }}</div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;margin-bottom:0;">
+        <div style="font-size:10px;color:var(--navy-600);margin-bottom:6px;">REASON</div>
+        <div style="font-size:13px;color:var(--navy-300);">{{ leave.reason }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="bi bi-check2-circle" style="color:var(--green-500);"></i> Your Decision</div>
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Decision *</label>
+          {{ form.status }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comment <span style="color:var(--navy-600);font-weight:400;">(optional)</span></label>
+          {{ form.review_comment }}
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Submit Decision</button>
+          <a href="/attendance/leave/approvals/" class="btn btn-outline"><i class="bi bi-x"></i> Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

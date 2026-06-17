@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Delete Attendance Record — WorkTracker{% endblock %}
+{% block page_title %}Delete Attendance Record{% endblock %}
+
+{% block content %}
+<div style="max-width:500px;margin:0 auto;">
+  <div class="breadcrumb">
+    <a href="/attendance/">Attendance Log</a>
+    <span class="sep">/</span>
+    <span class="current">Delete</span>
+  </div>
+
+  <div class="card" style="border:1px solid rgba(239,68,68,.3);">
+    <div class="card-header" style="background:rgba(239,68,68,.1);">
+      <div class="card-title" style="color:var(--red-500);"><i class="bi bi-exclamation-triangle-fill"></i> Confirm Deletion</div>
+    </div>
+    <div class="card-body" style="padding:24px;text-align:center;">
+      <div style="font-size:48px;margin-bottom:16px;">🗑️</div>
+      <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">Are you absolutely sure?</h3>
+      <p style="color:var(--navy-300);font-size:14px;margin-bottom:24px;">
+        You are about to permanently delete the attendance record of:
+        <br>
+        <strong style="color:#fff;">{{ record.employee.full_name }}</strong> for <strong style="color:#fff;">{{ record.date }}</strong>
+        <br><br>
+        <span style="color:var(--red-400);">Warning: This action cannot be undone. It will remove the check-in and check-out logs for this employee on this day.</span>
+      </p>
+
+      <form method="post" style="display:flex;gap:12px;justify-content:center;">
+        {% csrf_token %}
+        <a href="/attendance/" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, Delete Record</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

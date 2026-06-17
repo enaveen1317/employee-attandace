@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}User Management — WorkTracker{% endblock %}
+{% block nav_users %}active{% endblock %}
+{% block page_title %}Manage Users{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap;">
+  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input type="text" name="q" class="form-control" placeholder="Search name / email…" value="{{ query }}" style="width:240px;">
+    <select name="role" class="form-select" style="width:160px;" onchange="this.form.submit()">
+      <option value="">All Roles</option>
+      <option value="owner" {% if role_filter == 'owner' %}selected{% endif %}>Owner</option>
+      <option value="team_leader" {% if role_filter == 'team_leader' %}selected{% endif %}>Team Leader</option>
+      <option value="employee" {% if role_filter == 'employee' %}selected{% endif %}>Employee</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i> Search</button>
+    <a href="/accounts/users/" class="btn btn-outline btn-sm"><i class="bi bi-arrow-counterclockwise"></i></a>
+  </form>
+  <a href="/accounts/users/create/" class="btn btn-primary">
+    <i class="bi bi-person-plus"></i> Add Employee
+  </a>
+</div>
+
+{% if users %}
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th style="text-align:left;">Employee</th>
+        <th>Role</th>
+        <th>Position</th>
+        <th>Department</th>
+        <th>Team Leader</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td style="color:var(--navy-600);vertical-align:middle;">{{ forloop.counter }}</td>
+        <td style="vertical-align:middle;text-align:left;padding-left:16px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            {% if u.profile_photo %}
+              <img src="{{ u.profile_photo.url }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin:0;">
+            {% else %}
+              <div class="emp-photo-placeholder" style="width:36px;height:36px;font-size:14px;border:none;flex-shrink:0;margin:0;">{{ u.full_name|first|upper }}</div>
+            {% endif %}
+            <div style="text-align:left;line-height:1.3;">
+              <div style="font-weight:700;color:var(--text-1);font-size:14px;">{{ u.full_name }}</div>
+              <div style="font-size:12px;color:var(--text-3);margin-top:2px;">{{ u.email }}</div>
+            </div>
+          </div>
+        </td>
+        <td style="vertical-align:middle;">
+          <span class="badge {% if u.role == 'owner' %}badge-purple{% elif u.role == 'team_leader' %}badge-info{% else %}badge-secondary{% endif %}">
+            {{ u.get_role_display }}
+          </span>
+        </td>
+        <td style="color:var(--navy-300);vertical-align:middle;">{{ u.position|default:"—" }}</td>
+        <td style="color:var(--navy-300);vertical-align:middle;">{{ u.department|default:"—" }}</td>
+        <td style="color:var(--navy-300);vertical-align:middle;">{{ u.team_leader.full_name|default:"—" }}</td>
+        <td style="vertical-align:middle;">
+          <span class="badge {% if u.is_active %}badge-success{% else %}badge-danger{% endif %}">
+            {% if u.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </td>
+        <td style="vertical-align:middle;text-align:right;">
+          <div style="display:flex;gap:6px;justify-content:flex-end;">
+            <a href="/accounts/users/{{ u.pk }}/" class="btn btn-outline btn-sm" title="View"><i class="bi bi-eye"></i></a>
+            <a href="/accounts/users/{{ u.pk }}/edit/" class="btn btn-primary btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+            <a href="/accounts/users/{{ u.pk }}/delete/?next=/accounts/users/" class="btn btn-danger btn-sm" title="Delete"><i class="bi bi-trash"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">👥</div>
+  <div class="empty-text">No users found</div>
+  <a href="/accounts/users/create/" class="btn btn-primary" style="margin-top:16px;">
+    <i class="bi bi-person-plus"></i> Add First User
+  </a>
+</div>
+{% endif %}
+{% endblock %}

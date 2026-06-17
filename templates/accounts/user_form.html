@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — WorkTracker{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;margin:0 auto;">
+  <div class="breadcrumb">
+    <a href="/accounts/users/">Users</a>
+    <span class="sep">/</span>
+    <span class="current">{{ title }}</span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="bi bi-person-plus" style="color:var(--teal-400);"></i> {{ title }}</div>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div style="padding:12px;margin-bottom:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--red-500);border-radius:4px;">
+          {% for error in form.non_field_errors %}
+            <div style="font-size:13px;">{{ error }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Username *</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div style="color:var(--red-500);font-size:12px;margin-top:4px;">{{ form.username.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role *</label>
+            {{ form.role }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            {{ form.first_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            {{ form.last_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            {{ form.email }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            {{ form.phone }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Position</label>
+            {{ form.position }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            {{ form.department }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date Joined Company</label>
+            {{ form.date_joined_company }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Team Leader</label>
+            {{ form.team_leader }}
+          </div>
+        </div>
+        {% if form.password1 %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<div style="color:var(--red-500);font-size:12px;margin-top:4px;">{{ form.password1.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            {{ form.password2 }}
+          </div>
+        </div>
+        {% endif %}
+        <div class="form-group">
+          <label class="form-label">Profile Photo</label>
+          {{ form.profile_photo }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          {{ form.bio }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills</label>
+          {{ form.skills }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Details</label>
+          {{ form.contact_details }}
+        </div>
+        {% if form.is_active %}
+        <div class="form-group" style="display:flex;align-items:center;gap:10px;">
+          {{ form.is_active }}
+          <label style="font-size:14px;color:var(--navy-300);cursor:pointer;">Active Account</label>
+        </div>
+        {% endif %}
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Save User
+          </button>
+          <a href="/accounts/users/" class="btn btn-outline"><i class="bi bi-x"></i> Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

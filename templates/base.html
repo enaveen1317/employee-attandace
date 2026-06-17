@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="WorkTracker — Premium Employee Attendance & Task Management Platform">
+  <title>{% block title %}MCC-MRF Innovation Park{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%233b82f6'/><stop offset='100%25' stop-color='%2306b6d4'/></linearGradient></defs><rect width='100' height='100' rx='22' fill='url(%23g)'/><text y='68' x='50' text-anchor='middle' font-size='55' font-family='Arial' fill='white' font-weight='bold'>W</text></svg>">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css?v=33.0">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="bg-glow-blob blob-1"></div>
+  <div class="bg-glow-blob blob-2"></div>
+  <div class="bg-glow-blob blob-3"></div>
+
+{% csrf_token %}
+<div class="app-wrapper">
+
+  <!-- Mobile Overlay -->
+  <div id="mobileOverlay" onclick="toggleSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:90;backdrop-filter:blur(2px);"></div>
+
+  <!-- ══════════════════════════════════════════
+       FLOATING GLASS SIDEBAR
+  ══════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand" style="justify-content: center; padding: 20px;">
+      <div style="background: rgba(255,255,255,0.97); padding: 12px 14px; border-radius: 16px; display: inline-flex; box-shadow: 0 4px 20px rgba(139,26,26,0.12); align-items: center; gap: 12px; border: 1px solid rgba(139,26,26,0.08);">
+        <img src="/static/images/crest.png?v=3" alt="MCC-MRF Crest"
+             style="width: 52px; height: 62px; object-fit: contain; display: block;"
+             onerror="this.style.display='none'">
+        <div style="color:#8B1A1A; font-size:13px; font-weight:900; letter-spacing:0.5px; text-align:left; font-family:serif; line-height: 1.3;">MCC - MRF<br><span style="font-size: 10px; font-weight: 700; letter-spacing: 1px; color:#6b1515;">INNOVATION PARK</span></div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-title">Main</span>
+      <a href="/dashboard/" class="sidebar-link {% block nav_dashboard %}{% endblock %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+
+      <span class="nav-section-title">Attendance</span>
+      <a href="/attendance/mark/" class="sidebar-link {% block nav_mark %}{% endblock %}">
+        <i class="bi bi-clock-history"></i> Mark Attendance
+      </a>
+      <a href="/attendance/" class="sidebar-link {% block nav_attendance %}{% endblock %}">
+        <i class="bi bi-calendar3"></i> Attendance Log
+      </a>
+      <a href="/attendance/leave/" class="sidebar-link {% block nav_leave %}{% endblock %}">
+        <i class="bi bi-envelope-paper"></i> Leave Request
+      </a>
+      {% if user.is_team_leader or user.is_owner %}
+      <a href="/attendance/leave/approvals/" class="sidebar-link {% block nav_leave_approval %}{% endblock %}">
+        <i class="bi bi-check2-circle"></i> Leave Approvals
+        {% if pending_leave_count %}<span class="sidebar-badge">{{ pending_leave_count }}</span>{% endif %}
+      </a>
+      {% endif %}
+
+      <span class="nav-section-title">Tasks</span>
+      <a href="/tasks/" class="sidebar-link {% block nav_tasks %}{% endblock %}">
+        <i class="bi bi-kanban"></i> Task Board
+      </a>
+      {% if user.is_team_leader or user.is_owner %}
+      <a href="/tasks/create/" class="sidebar-link {% block nav_task_create %}{% endblock %}">
+        <i class="bi bi-plus-circle"></i> Assign Task
+      </a>
+      {% endif %}
+      <a href="/core/projects/" class="sidebar-link {% block nav_projects %}{% endblock %}">
+        <i class="bi bi-briefcase"></i> Projects
+      </a>
+
+      <span class="nav-section-title">Reports</span>
+      <a href="/reports/submit/" class="sidebar-link {% block nav_report_submit %}{% endblock %}">
+        <i class="bi bi-file-earmark-text"></i> Daily Report
+      </a>
+      <a href="/payroll/" class="sidebar-link {% block nav_payroll %}{% endblock %}">
+        <i class="bi bi-cash-coin"></i> Payroll
+      </a>
+      <a href="/announcements/" class="sidebar-link {% block nav_announcements %}{% endblock %}">
+        <i class="bi bi-megaphone"></i> Announcements
+      </a>
+      {% if user.is_team_leader or user.is_owner %}
+      <a href="/reports/" class="sidebar-link {% block nav_reports %}{% endblock %}">
+        <i class="bi bi-bar-chart-line"></i> View Reports
+      </a>
+      <a href="/dashboard/analytics/" class="sidebar-link {% block nav_analytics %}{% endblock %}">
+        <i class="bi bi-pie-chart"></i> Team Analytics
+      </a>
+      <a href="/dashboard/leaderboard/" class="sidebar-link {% block nav_leaderboard %}{% endblock %}">
+        <i class="bi bi-trophy"></i> Leaderboard
+      </a>
+      {% endif %}
+      <a href="/dashboard/calendar/" class="sidebar-link {% block nav_calendar %}{% endblock %}">
+        <i class="bi bi-calendar-month"></i> {% if user.is_team_leader or user.is_owner %}Calendar{% else %}My Calendar{% endif %}
+      </a>
+
+      {% if user.is_owner %}
+      <span class="nav-section-title">Admin</span>
+      <a href="/accounts/users/" class="sidebar-link {% block nav_users %}{% endblock %}">
+        <i class="bi bi-people"></i> Manage Users
+      </a>
+      <a href="/core/departments/" class="sidebar-link {% block nav_departments %}{% endblock %}">
+        <i class="bi bi-diagram-3"></i> Departments
+      </a>
+      <a href="/accounts/users/create/" class="sidebar-link">
+        <i class="bi bi-person-plus"></i> Add Employee
+      </a>
+      <a href="/admin/" class="sidebar-link">
+        <i class="bi bi-shield-lock"></i> Django Admin
+      </a>
+      {% endif %}
+    </nav>
+
+    <!-- Sidebar User -->
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">
+        <img src="https://api.dicebear.com/7.x/initials/svg?seed={{ user.full_name|default:user.username }}&radius=50"
+             alt="{{ user.full_name }}"
+             onerror="this.parentElement.innerHTML='<div class=\'sidebar-user-avatar-initials\'>{{ user.full_name|first|upper }}</div>'">
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="sidebar-user-name truncate">{{ user.full_name }}</div>
+        <div class="sidebar-user-role">{{ user.get_role_display }}</div>
+      </div>
+      <a href="/accounts/logout/" class="icon-btn" title="Logout"
+         style="border:none;background:none;width:30px;height:30px;color:var(--text-3);">
+        <i class="bi bi-box-arrow-right"></i>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════
+       MAIN CONTENT AREA
+  ══════════════════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- ── Premium Sticky Topbar ── -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" onclick="toggleSidebar()" style="display:none;background:none;border:none;font-size:26px;color:var(--text-1);cursor:pointer;margin-right:12px;padding:0;">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="page-subtitle">{% block page_subtitle %}{{ today|date:"l, F j, Y" }}{% endblock %}</div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Global Search -->
+        <div class="topbar-search" id="searchTrigger" onclick="openCommandPalette()" role="button" tabindex="0">
+          <i class="bi bi-search"></i>
+          <span>Search anything...</span>
+          <kbd>⌘K</kbd>
+        </div>
+
+        <!-- Mark Attendance -->
+        <a href="/attendance/mark/" id="markAttendanceTopBtn" class="icon-btn" title="Mark Attendance">
+          <i class="bi bi-clock"></i>
+        </a>
+
+        <!-- Status Indicator -->
+        <div style="position:relative;" id="statusWrap">
+          <button id="statusBtn" onclick="toggleStatusDropdown()"
+                  title="Set Status" 
+                  style="display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;background:var(--bg-2);border:1px solid var(--accent);border-radius:24px;cursor:pointer;box-shadow:0 4px 12px var(--primary-l);transition:all 0.2s;height:40px;"
+                  onmouseover="this.style.boxShadow='0 6px 16px var(--accent-l)'; this.style.transform='translateY(-1px)';"
+                  onmouseout="this.style.boxShadow='0 4px 12px var(--primary-l)'; this.style.transform='translateY(0)';">
+            <div id="statusDot" style="width:10px;height:10px;border-radius:50%;
+              background:{% if user.current_status == 'online' %}var(--success){% elif user.current_status == 'break' %}var(--warning){% else %}var(--danger){% endif %};
+              box-shadow:0 0 8px currentColor;transition:background 0.3s;"></div>
+            <span id="statusLabel" style="font-size:13px;font-weight:700;color:var(--primary-d);letter-spacing:0.3px;">
+              {{ user.current_status|default:"Online"|capfirst }}
+            </span>
+            <i class="bi bi-chevron-down" style="font-size:11px;color:var(--primary-d);margin-left:2px;font-weight:800;"></i>
+          </button>
+          <div id="statusDropdown" style="display:none;position:absolute;top:46px;right:0;
+               background:var(--surface-solid);border:1px solid var(--border);border-radius:12px;
+               padding:6px;width:150px;z-index:200;box-shadow:var(--shadow-md);">
+            <div onclick="setStatus('online','var(--success)','Online')"
+                 style="padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:9px;color:var(--text-2);transition:background 0.1s;"
+                 onmouseover="this.style.background='var(--success-l)';this.style.color='var(--success)'"
+                 onmouseout="this.style.background='transparent';this.style.color='var(--text-2)'">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 6px var(--success);"></div> Online
+            </div>
+            <div onclick="setStatus('break','var(--warning)','Break')"
+                 style="padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:9px;color:var(--text-2);transition:background 0.1s;"
+                 onmouseover="this.style.background='var(--warning-l)';this.style.color='var(--warning)'"
+                 onmouseout="this.style.background='transparent';this.style.color='var(--text-2)'">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--warning);box-shadow:0 0 6px var(--warning);"></div> Break
+            </div>
+            <div onclick="setStatus('offline','var(--danger)','Offline')"
+                 style="padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:9px;color:var(--text-2);transition:background 0.1s;"
+                 onmouseover="this.style.background='var(--danger-l)';this.style.color='var(--danger)'"
+                 onmouseout="this.style.background='transparent';this.style.color='var(--text-2)'">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 6px var(--danger);"></div> Offline
+            </div>
+          </div>
+        </div>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+
+        <!-- Notifications -->
+        <a href="/notifications/" class="icon-btn" title="Notifications">
+          <i class="bi bi-bell"></i>
+          {% if unread_notifications_count and unread_notifications_count > 0 %}
+          <span class="notif-dot"></span>
+          {% endif %}
+        </a>
+
+        <!-- User Avatar -->
+        <a href="/accounts/profile/" class="topbar-profile" title="My Profile" style="text-decoration:none;">
+          <div class="profile-avatar">
+            <img src="https://api.dicebear.com/7.x/initials/svg?seed={{ user.full_name|default:user.username }}&radius=50"
+                 alt="{{ user.first_name }}" style="width:100%;height:100%;border-radius:50%;"
+                 onerror="this.parentElement.innerHTML='{{ user.full_name|first|upper }}'">
+          </div>
+          <div class="profile-info">
+            <span class="profile-name">{{ user.first_name }}</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <!-- ── Breadcrumb Navigation ── -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <div class="breadcrumb-item">
+        <a href="/dashboard/"><i class="bi bi-house" style="margin-right:4px;"></i>Home</a>
+      </div>
+      {% block breadcrumb %}{% endblock %}
+    </nav>
+
+    <!-- ── Flash Messages as Toasts ── -->
+    {% if messages %}
+    <div class="messages-list" id="toastContainer">
+      {% for message in messages %}
+      <div class="toast {% if 'error' in message.tags or 'danger' in message.tags %}error{% elif 'warning' in message.tags %}warning{% else %}success{% endif %}"
+           id="toast-{{ forloop.counter }}">
+        <i class="bi {% if 'error' in message.tags or 'danger' in message.tags %}bi-exclamation-circle-fill{% elif 'warning' in message.tags %}bi-exclamation-triangle-fill{% else %}bi-check-circle-fill{% endif %}"></i>
+        <div style="flex:1;color:var(--text-1);font-weight:500;">{{ message }}</div>
+        <button onclick="this.closest('.toast').remove()"
+                style="background:none;border:none;color:var(--text-3);cursor:pointer;font-size:18px;line-height:1;padding:0;margin-left:4px;">×</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ── Page Content ── -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     COMMAND PALETTE (Ctrl+K / ⌘K)
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="commandPalette" onclick="if(event.target===this)closeCommandPalette()">
+  <div class="command-palette" role="dialog" aria-label="Command palette">
+    <div class="command-input-wrap">
+      <i class="bi bi-search" style="color:var(--text-3);font-size:17px;flex-shrink:0;"></i>
+      <input type="text" id="commandInput" class="command-input"
+             placeholder="Search pages, actions, employees..."
+             oninput="filterCommands(this.value)"
+             onkeydown="handleCommandKey(event)" autocomplete="off">
+      <kbd style="background:var(--border);border:1px solid var(--border-hover);border-radius:5px;padding:2px 7px;font-size:11px;color:var(--text-3);flex-shrink:0;">Esc</kbd>
+    </div>
+    <div id="commandBody" style="max-height:420px;overflow-y:auto;">
+      <div class="command-section-title">Navigation</div>
+      <a href="/dashboard/"           class="command-item" data-tags="dashboard home"><i class="bi bi-speedometer2" style="color:var(--primary);"></i> Dashboard <span class="command-item-key">G D</span></a>
+      <a href="/attendance/mark/"     class="command-item" data-tags="mark attendance checkin"><i class="bi bi-clock-history" style="color:var(--accent);"></i> Mark Attendance <span class="command-item-key">G A</span></a>
+      <a href="/attendance/"          class="command-item" data-tags="attendance log history"><i class="bi bi-calendar3" style="color:var(--accent);"></i> Attendance Log</a>
+      <a href="/tasks/"               class="command-item" data-tags="tasks kanban board"><i class="bi bi-kanban" style="color:var(--success);"></i> Task Board <span class="command-item-key">G T</span></a>
+      <a href="/reports/"             class="command-item" data-tags="reports analytics"><i class="bi bi-bar-chart-line" style="color:var(--purple);"></i> Reports</a>
+      <a href="/payroll/"             class="command-item" data-tags="payroll salary"><i class="bi bi-cash-coin" style="color:var(--warning);"></i> Payroll</a>
+      <a href="/announcements/"       class="command-item" data-tags="announcements news"><i class="bi bi-megaphone" style="color:var(--warning);"></i> Announcements</a>
+      <a href="/dashboard/leaderboard/" class="command-item" data-tags="leaderboard ranking"><i class="bi bi-trophy" style="color:var(--warning);"></i> Leaderboard</a>
+
+      <div class="command-section-title">Quick Actions</div>
+      <a href="/accounts/users/create/" class="command-item" data-tags="add employee create user new"><i class="bi bi-person-plus" style="color:var(--success);"></i> Add New Employee</a>
+      <a href="/tasks/create/"          class="command-item" data-tags="create task assign new"><i class="bi bi-plus-circle" style="color:var(--primary);"></i> Assign Task</a>
+      <a href="/reports/submit/"        class="command-item" data-tags="daily report submit eod"><i class="bi bi-file-earmark-text" style="color:var(--accent);"></i> Submit Daily Report</a>
+      <a href="/attendance/leave/"      class="command-item" data-tags="leave request apply"><i class="bi bi-envelope-paper" style="color:var(--warning);"></i> Request Leave</a>
+      <a href="/reports/export/attendance/pdf/?date={{ today|date:'Y-m-d' }}" class="command-item" data-tags="export pdf report"><i class="bi bi-file-pdf" style="color:var(--danger);"></i> Export Today's PDF</a>
+      <div onclick="toggleTheme();closeCommandPalette();" class="command-item" style="cursor:pointer;" data-tags="theme dark light toggle"><i class="bi bi-moon-stars-fill" style="color:var(--purple);"></i> Toggle Dark / Light Theme</div>
+
+      <div class="command-section-title">Admin</div>
+      <a href="/accounts/users/"   class="command-item" data-tags="manage users employees list"><i class="bi bi-people" style="color:var(--text-2);"></i> Manage Users</a>
+      <a href="/core/departments/" class="command-item" data-tags="departments manage"><i class="bi bi-diagram-3" style="color:var(--text-2);"></i> Departments</a>
+      <a href="/admin/"            class="command-item" data-tags="admin django panel"><i class="bi bi-shield-lock" style="color:var(--danger);"></i> Django Admin</a>
+    </div>
+    <div class="command-footer">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
+      <span><kbd>↵</kbd> Select</span>
+      <span><kbd>Esc</kbd> Close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     EMPLOYEE DETAIL MODAL
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="empModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="bi bi-person-circle" style="color:var(--accent);margin-right:8px;"></i>Employee Details</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalContent">
+      <div style="text-align:center;padding:48px;">
+        <div class="spinner" style="margin:0 auto 14px;"></div>
+        <div style="color:var(--text-3);font-size:13px;">Loading employee data…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     FLOATING ACTION BUTTON (FAB)
+══════════════════════════════════════════ -->
+<div class="fab" id="fab">
+  <div class="fab-actions" id="fabActions">
+    <a href="/accounts/users/create/" class="fab-action"><i class="bi bi-person-plus" style="color:var(--success);"></i> Add Employee</a>
+    <a href="/tasks/create/"          class="fab-action"><i class="bi bi-plus-circle"  style="color:var(--primary);"></i> Assign Task</a>
+    <a href="/attendance/mark/"       class="fab-action"><i class="bi bi-clock"        style="color:var(--accent);"></i> Mark Attendance</a>
+    <a href="/reports/submit/"        class="fab-action"><i class="bi bi-file-earmark-text" style="color:var(--warning);"></i> Daily Report</a>
+  </div>
+  <button class="fab-main" id="fabMain" onclick="toggleFab()" title="Quick Actions">
+    <i class="bi bi-plus"></i>
+  </button>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     GLOBAL JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ── Mobile Sidebar Toggle ── */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('mobileOverlay');
+  sb.classList.toggle('open');
+  if (sb.classList.contains('open')) {
+    ov.style.display = 'block';
+  } else {
+    ov.style.display = 'none';
+  }
+}
+
+/* ── Theme ── */
+(function() {
+  const saved = localStorage.getItem('wt-theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  updateThemeIcon(saved);
+})();
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('wt-theme', next);
+  updateThemeIcon(next);
+}
+function updateThemeIcon(theme) {
+  const icon = document.getElementById('themeIcon');
+  if (icon) icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+}
+
+/* ── FAB ── */
+let fabOpen = false;
+function toggleFab() {
+  fabOpen = !fabOpen;
+  document.getElementById('fabMain').classList.toggle('open', fabOpen);
+  document.getElementById('fabActions').classList.toggle('open', fabOpen);
+}
+document.addEventListener('click', e => {
+  if (fabOpen && !e.target.closest('#fab')) {
+    fabOpen = false;
+    document.getElementById('fabMain').classList.remove('open');
+    document.getElementById('fabActions').classList.remove('open');
+  }
+});
+
+/* ── Command Palette ── */
+let selectedIndex = -1;
+function openCommandPalette() {
+  document.getElementById('commandPalette').classList.add('active');
+  setTimeout(() => { document.getElementById('commandInput').focus(); }, 60);
+  selectedIndex = -1;
+}
+function closeCommandPalette() {
+  document.getElementById('commandPalette').classList.remove('active');
+  document.getElementById('commandInput').value = '';
+  filterCommands('');
+}
+
+function filterCommands(query) {
+  const q = query.toLowerCase().trim();
+  const items = document.querySelectorAll('.command-item');
+  const sections = document.querySelectorAll('.command-section-title');
+  selectedIndex = -1;
+  items.forEach(item => {
+    const text = (item.textContent + ' ' + (item.dataset.tags || '')).toLowerCase();
+    item.style.display = (!q || text.includes(q)) ? 'flex' : 'none';
+    item.classList.remove('selected');
+  });
+  sections.forEach(s => {
+    let next = s.nextElementSibling;
+    let hasVisible = false;
+    while (next && !next.classList.contains('command-section-title')) {
+      if (next.style.display !== 'none') hasVisible = true;
+      next = next.nextElementSibling;
+    }
+    s.style.display = hasVisible ? 'block' : 'none';
+  });
+}
+
+function handleCommandKey(e) {
+  const visible = [...document.querySelectorAll('.command-item')].filter(el => el.style.display !== 'none');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    selectedIndex = Math.min(selectedIndex + 1, visible.length - 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    selectedIndex = Math.max(selectedIndex - 1, 0);
+  } else if (e.key === 'Enter' && selectedIndex >= 0) {
+    e.preventDefault();
+    const el = visible[selectedIndex];
+    if (el.href) window.location.href = el.href;
+    else el.click();
+    closeCommandPalette();
+    return;
+  } else if (e.key === 'Escape') {
+    closeCommandPalette(); return;
+  }
+  visible.forEach((el, i) => el.classList.toggle('selected', i === selectedIndex));
+  if (visible[selectedIndex]) visible[selectedIndex].scrollIntoView({ block: 'nearest' });
+}
+
+/* ── Employee Modal ── */
+function openEmpModal(pk) {
+  document.getElementById('empModal').classList.add('active');
+  document.getElementById('modalContent').innerHTML = `
+    <div style="text-align:center;padding:48px;">
+      <div class="spinner" style="margin:0 auto 14px;"></div>
+      <div style="color:var(--text-3);font-size:13px;">Loading employee data…</div>
+    </div>`;
+  fetch('/dashboard/api/employee/' + pk + '/')
+    .then(r => r.json())
+    .then(d => {
+      const tasks = d.tasks.map(t => `
+        <div style="display:flex;align-items:center;justify-content:space-between;
+             padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);
+             border:1px solid var(--border);margin-bottom:7px;">
+          <span style="font-size:13px;color:var(--text-2);flex:1;margin-right:8px;">${t.title}</span>
+          <span class="badge badge-info">${t.status}</span>
+        </div>`).join('') || `
+        <div style="text-align:center;padding:24px;">
+          <svg width="60" height="60" viewBox="0 0 60 60" fill="none" style="margin:0 auto 10px;display:block;opacity:0.4;">
+            <rect width="60" height="60" rx="12" fill="var(--primary-l)"/>
+            <path d="M20 30h20M20 22h20M20 38h14" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <div style="font-size:13px;color:var(--text-3);">No tasks assigned today</div>
+        </div>`;
+      document.getElementById('modalContent').innerHTML = `
+        <div style="display:flex;align-items:center;gap:18px;padding:18px;
+             background:var(--primary-l);border:1px solid rgba(59,130,246,0.2);
+             border-radius:14px;margin-bottom:20px;">
+          <img src="https://api.dicebear.com/7.x/initials/svg?seed=${d.name}&radius=50"
+               style="width:64px;height:64px;border-radius:50%;border:2px solid rgba(59,130,246,0.4);"
+               onerror="this.style.display='none'">
+          <div>
+            <div style="font-size:18px;font-weight:800;color:var(--text-1);letter-spacing:-0.3px;">${d.name}</div>
+            <div style="font-size:12px;color:var(--text-3);margin-top:2px;">${d.position||''} ${d.department?'· '+d.department:''}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+          ${[
+            ['Status',       d.attendance_status||'Not Marked', d.attendance_status==='present'?'success':d.attendance_status==='late'?'warning':'danger'],
+            ['Check In/Out', (d.check_in||'—')+' → '+(d.check_out||'—'), 'accent'],
+            ['Email',        d.email||'—', 'primary'],
+            ['EOD Report',   d.has_report?'✓ Submitted':'✗ Not Submitted', d.has_report?'success':'danger'],
+          ].map(([label,val,color]) => `
+            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:13px;">
+              <div style="font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;">${label}</div>
+              <div style="font-weight:700;font-size:13px;color:var(--${color});">${val}</div>
+            </div>`).join('')}
+        </div>
+        <div style="font-size:11px;font-weight:800;color:var(--text-1);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">Today's Tasks</div>
+        ${tasks}
+        <div style="display:flex;gap:8px;margin-top:20px;">
+          <a href="/accounts/users/${pk}/" class="btn btn-primary btn-sm"><i class="bi bi-person"></i> Full Profile</a>
+          <a href="/attendance/?employee=${pk}" class="btn btn-outline btn-sm"><i class="bi bi-calendar3"></i> History</a>
+        </div>`;
+    }).catch(() => {
+      document.getElementById('modalContent').innerHTML = '<div class="alert alert-danger"><i class="bi bi-exclamation-circle"></i> Failed to load employee data.</div>';
+    });
+}
+function closeModal() { document.getElementById('empModal').classList.remove('active'); }
+
+/* ── Status Dropdown ── */
+function toggleStatusDropdown() {
+  const d = document.getElementById('statusDropdown');
+  d.style.display = d.style.display === 'block' ? 'none' : 'block';
+}
+function setStatus(status, color, label) {
+  const dot = document.getElementById('statusDot');
+  dot.style.background = color;
+  document.getElementById('statusLabel').textContent = label;
+  document.getElementById('statusDropdown').style.display = 'none';
+  fetch('/accounts/update-status/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  }).catch(() => {});
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#statusWrap')) {
+    const d = document.getElementById('statusDropdown');
+    if (d) d.style.display = 'none';
+  }
+});
+
+/* ── Theme Toggle ── */
+function toggleTheme() {
+  const html = document.documentElement;
+  const icon = document.getElementById('themeIcon');
+  if (html.getAttribute('data-theme') === 'dark') {
+    html.setAttribute('data-theme', 'light');
+    localStorage.setItem('theme', 'light');
+    icon.className = 'bi bi-brightness-high-fill';
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    localStorage.setItem('theme', 'dark');
+    icon.className = 'bi bi-moon-stars-fill';
+  }
+}
+
+// Initialize theme on load
+(function() {
+  const savedTheme = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  window.addEventListener('DOMContentLoaded', () => {
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+      icon.className = savedTheme === 'dark' ? 'bi bi-moon-stars-fill' : 'bi bi-brightness-high-fill';
+    }
+  });
+})();
+
+/* ── Keyboard Shortcuts ── */
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openCommandPalette(); return; }
+  if (e.key === 'Escape') { closeModal(); closeCommandPalette(); closeSidebar(); }
+  // G + key navigation
+  if (e.key === 'g' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT') {
+    document.addEventListener('keydown', function handler(e2) {
+      document.removeEventListener('keydown', handler);
+      const map = { d: '/dashboard/', a: '/attendance/', t: '/tasks/', r: '/reports/' };
+      if (map[e2.key]) window.location.href = map[e2.key];
+    }, { once: true });
+  }
+});
+
+/* ── Auto-dismiss toasts ── */
+document.querySelectorAll('.toast').forEach((t, i) => {
+  setTimeout(() => { t.style.transition = 'opacity 0.4s'; t.style.opacity = '0'; }, 4500 + i * 400);
+  setTimeout(() => t.remove(), 5000 + i * 400);
+});
+
+/* ── CSRF helper ── */
+function getCookie(name) {
+  return document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith(name + '='))?.split('=')[1] || '';
+}
+
+/* ── Counter Animation ── */
+function animateCounter(el) {
+  const target = parseFloat(el.dataset.target || el.textContent.replace(/,/g,''));
+  const isFloat = target % 1 !== 0;
+  const duration = 1400;
+  const start = performance.now();
+  const from = 0;
+  function step(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 4);
+    const current = from + (target - from) * eased;
+    el.textContent = isFloat ? current.toFixed(1) : Math.floor(current).toLocaleString();
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = isFloat ? target.toFixed(1) : target.toLocaleString();
+  }
+  requestAnimationFrame(step);
+}
+
+// Intersection Observer for KPI counters
+const counterObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !entry.target.dataset.animated) {
+      entry.target.dataset.animated = '1';
+      animateCounter(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('.stat-value[data-target]').forEach(el => counterObserver.observe(el));
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

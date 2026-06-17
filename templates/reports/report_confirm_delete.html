@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Delete Report — WorkTracker{% endblock %}
+{% block page_title %}Delete Daily Report{% endblock %}
+
+{% block content %}
+<div style="max-width:500px;margin:0 auto;">
+  <div class="breadcrumb">
+    <a href="/reports/">Reports</a>
+    <span class="sep">/</span>
+    <span class="current">Delete</span>
+  </div>
+
+  <div class="card" style="border:1px solid rgba(239,68,68,.3);">
+    <div class="card-header" style="background:rgba(239,68,68,.1);">
+      <div class="card-title" style="color:var(--red-500);"><i class="bi bi-exclamation-triangle-fill"></i> Confirm Deletion</div>
+    </div>
+    <div class="card-body" style="padding:24px;text-align:center;">
+      <div style="font-size:48px;margin-bottom:16px;">🗑️</div>
+      <h3 style="font-size:18px;color:#fff;margin-bottom:8px;">Are you absolutely sure?</h3>
+      <p style="color:var(--navy-300);font-size:14px;margin-bottom:24px;">
+        You are about to permanently delete the daily report submitted by:
+        <br>
+        <strong style="color:#fff;">{{ report.employee.full_name }}</strong> on <strong style="color:#fff;">{{ report.date }}</strong>
+        <br><br>
+        <span style="color:var(--red-400);">Warning: This action cannot be undone. The employee's tasks and answers for this day will be deleted.</span>
+      </p>
+
+      <form method="post" style="display:flex;gap:12px;justify-content:center;">
+        {% csrf_token %}
+        <a href="/reports/" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, Delete Report</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

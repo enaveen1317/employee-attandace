@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard — WorkTracker{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block page_subtitle %}{{ today|date:"l, F j, Y" }}{% endblock %}
+
+{% block content %}
+<!-- Quick Actions -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px;">
+  <a href="/attendance/mark/" class="stat-card" style="text-decoration:none;">
+    <div class="stat-icon {% if attendance and attendance.check_in_time %}green{% else %}teal{% endif %}">
+      <i class="bi bi-{% if attendance and attendance.check_in_time %}check-circle-fill{% else %}clock{% endif %}"></i>
+    </div>
+    <div class="stat-info">
+      <div style="font-size:14px;font-weight:700;color:#fff;">
+        {% if attendance and attendance.check_out_time %}Checked Out{% elif attendance and attendance.check_in_time %}Checked In{% else %}Mark Attendance{% endif %}
+      </div>
+      <div class="stat-label">
+        {% if attendance and attendance.check_in_time %}{{ attendance.check_in_time|time:"g:i A" }}{% else %}Not marked yet{% endif %}
+      </div>
+    </div>
+  </a>
+
+  <a href="/reports/submit/" class="stat-card" style="text-decoration:none;">
+    <div class="stat-icon {% if my_report %}green{% else %}amber{% endif %}">
+      <i class="bi bi-file-earmark-text-fill"></i>
+    </div>
+    <div class="stat-info">
+      <div style="font-size:14px;font-weight:700;color:#fff;">Daily Report</div>
+      <div class="stat-label">{% if my_report %}Submitted ✓{% else %}Not submitted yet{% endif %}</div>
+    </div>
+  </a>
+
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="bi bi-check2-all"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ completed_count }}</div>
+      <div class="stat-label">Tasks Completed</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon amber"><i class="bi bi-hourglass-split"></i></div>
+    <div class="stat-info">
+      <div class="stat-value">{{ pending_count }}</div>
+      <div class="stat-label">Tasks Pending</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;">
+
+  <!-- My Tasks Today -->
+  <div>
+    <div class="section-header">
+      <h2 class="section-title"><i class="bi bi-kanban" style="color:var(--teal-400);margin-right:8px;"></i>My Tasks</h2>
+      <a href="/tasks/" class="btn btn-outline btn-sm">All Tasks</a>
+    </div>
+
+    {% if my_tasks %}
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      {% for task in my_tasks %}
+      <a href="/tasks/{{ task.pk }}/" style="text-decoration:none;">
+        <div style="background:var(--navy-900);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius-md);padding:16px;transition:all .2s;{% if task.is_overdue %}border-color:rgba(239,68,68,.3);{% endif %}"
+             onmouseover="this.style.borderColor='rgba(14,165,233,.3)';this.style.transform='translateY(-2px)'"
+             onmouseout="this.style.borderColor='{% if task.is_overdue %}rgba(239,68,68,.3){% else %}rgba(255,255,255,.06){% endif %}';this.style.transform='none'">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px;">
+            <div style="font-size:14px;font-weight:700;color:#fff;">{{ task.title }}</div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <span class="badge {{ task.get_priority_badge_class }}">{{ task.get_priority_display }}</span>
+              <span class="badge {{ task.get_status_badge_class }}">{{ task.get_status_display }}</span>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--navy-400);margin-bottom:8px;">{{ task.description|truncatechars:120 }}</div>
+          <div style="display:flex;align-items:center;gap:16px;font-size:11px;color:var(--navy-600);">
+            <span><i class="bi bi-person"></i> {{ task.assigned_by.full_name }}</span>
+            <span><i class="bi bi-calendar3"></i> Due: {{ task.expected_completion_date }}</span>
+            {% if task.is_overdue %}<span style="color:var(--red-500);font-weight:600;"><i class="bi bi-exclamation-triangle"></i> Overdue!</span>{% endif %}
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">No tasks assigned yet</div>
+      <div class="empty-sub">Your Team Leader will assign tasks to you</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right Panel -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+
+    <!-- Today's Status Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-calendar-check" style="color:var(--teal-400);"></i> Today's Status</div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+            <span style="font-size:12px;color:var(--navy-500);">Attendance</span>
+            <span class="badge {% if attendance %}{{ attendance.get_status_badge_class }}{% else %}badge-secondary{% endif %}">
+              {% if attendance %}{{ attendance.get_status_display }}{% else %}Not Marked{% endif %}
+            </span>
+          </div>
+          {% if attendance %}
+          <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+            <span style="font-size:12px;color:var(--navy-500);">Check In</span>
+            <span style="font-size:13px;font-weight:600;color:#fff;">
+              {{ attendance.check_in_time|time:"g:i A"|default:"—" }}
+            </span>
+          </div>
+          <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+            <span style="font-size:12px;color:var(--navy-500);">Check Out</span>
+            <span style="font-size:13px;font-weight:600;color:#fff;">
+              {{ attendance.check_out_time|time:"g:i A"|default:"—" }}
+            </span>
+          </div>
+          {% endif %}
+          <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+            <span style="font-size:12px;color:var(--navy-500);">EOD Report</span>
+            <span class="badge {% if my_report %}badge-success{% else %}badge-warning{% endif %}">
+              {% if my_report %}Submitted{% else %}Pending{% endif %}
+            </span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+          {% if not attendance or not attendance.check_in_time %}
+          <a href="/attendance/mark/" class="btn btn-primary" style="justify-content:center;">
+            <i class="bi bi-clock"></i> Mark Attendance
+          </a>
+          {% elif not attendance.check_out_time %}
+          <a href="/reports/submit/" class="btn btn-amber" style="justify-content:center;">
+            <i class="bi bi-file-earmark-text"></i> Submit EOD Report
+          </a>
+          {% endif %}
+          <a href="/attendance/leave/" class="btn btn-outline" style="justify-content:center;">
+            <i class="bi bi-envelope-paper"></i> Request Leave
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Leave Requests -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-envelope-paper" style="color:var(--amber-500);"></i> My Leaves</div>
+        <a href="/attendance/leave/" class="btn btn-outline btn-sm">New</a>
+      </div>
+      <div class="card-body" style="padding:12px;">
+        {% for leave in recent_leaves %}
+        <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:600;color:#fff;">{{ leave.get_leave_type_display }}</span>
+            <span class="badge {{ leave.get_status_badge_class }}">{{ leave.get_status_display }}</span>
+          </div>
+          <div style="font-size:11px;color:var(--navy-600);margin-top:3px;">{{ leave.date }}</div>
+        </div>
+        {% empty %}
+        <div style="text-align:center;padding:16px;color:var(--navy-600);font-size:13px;">No leave requests</div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

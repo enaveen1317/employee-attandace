@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Daily Reports — WorkTracker{% endblock %}
+{% block nav_reports %}active{% endblock %}
+{% block page_title %}Daily Reports{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:16px;">
+    <form method="get" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+      <div>
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-control" value="{{ filter_date|date:'Y-m-d' }}" style="width:180px;">
+      </div>
+      {% if user.is_owner or user.is_team_leader %}
+      <div>
+        <label class="form-label">Employee</label>
+        <select name="employee" class="form-select" style="width:200px;">
+          <option value="">All Employees</option>
+          {% for emp in employees %}
+          <option value="{{ emp.pk }}" {% if employee_filter == emp.pk|stringformat:"s" %}selected{% endif %}>{{ emp.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Filter</button>
+      <a href="/reports/" class="btn btn-outline"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+    </form>
+  </div>
+</div>
+
+{% if reports %}
+<div style="display:flex;flex-direction:column;gap:12px;">
+  {% for report in reports %}
+  <div class="card">
+    <div class="card-body" style="padding:20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="emp-photo-placeholder" style="width:42px;height:42px;font-size:16px;border:none;">{{ report.employee.full_name|first|upper }}</div>
+          <div>
+            <div style="font-size:15px;font-weight:700;color:#fff;">{{ report.employee.full_name }}</div>
+            <div style="font-size:12px;color:var(--navy-500);">{{ report.employee.position }} · Submitted {{ report.submitted_at|time:"g:i A" }}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-success"><i class="bi bi-check-circle"></i> Submitted</span>
+          {% if user.is_owner or user.is_team_leader %}
+          <a href="/reports/{{ report.pk }}/delete/" class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:11px;" title="Delete Report">
+            <i class="bi bi-trash"></i>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.15);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--green-500);font-weight:700;margin-bottom:6px;">✅ COMPLETED TODAY</div>
+          <div style="font-size:13px;color:var(--navy-300);white-space:pre-wrap;">{{ report.tasks_completed }}</div>
+        </div>
+        <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--amber-500);font-weight:700;margin-bottom:6px;">⏳ STILL PENDING</div>
+          <div style="font-size:13px;color:var(--navy-300);white-space:pre-wrap;">{{ report.tasks_pending }}</div>
+        </div>
+        <div style="background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.15);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--teal-400);font-weight:700;margin-bottom:6px;">📅 TOMORROW'S PLAN</div>
+          <div style="font-size:13px;color:var(--navy-300);white-space:pre-wrap;">{{ report.plan_for_tomorrow }}</div>
+        </div>
+        {% if report.issues_blockers %}
+        <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.15);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--red-500);font-weight:700;margin-bottom:6px;">⚠️ ISSUES / BLOCKERS</div>
+          <div style="font-size:13px;color:var(--navy-300);white-space:pre-wrap;">{{ report.issues_blockers }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📄</div>
+  <div class="empty-text">No reports for {{ filter_date|date:"F j, Y" }}</div>
+  <div class="empty-sub">Employees haven't submitted their daily reports yet</div>
+</div>
+{% endif %}
+{% endblock %}

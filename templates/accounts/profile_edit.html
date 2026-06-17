@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile — WorkTracker{% endblock %}
+{% block page_title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div style="max-width:600px;margin:0 auto;">
+  <div class="breadcrumb">
+    <a href="/accounts/profile/">Profile</a>
+    <span class="sep">/</span>
+    <span class="current">Edit</span>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="bi bi-pencil" style="color:var(--teal-400);"></i> Edit Your Profile</div>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            {{ form.first_name }}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            {{ form.last_name }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          {{ form.email }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          {{ form.phone }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Profile Photo</label>
+          {% if user.profile_photo %}
+            <div style="margin-bottom:8px;"><img src="{{ user.profile_photo.url }}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--teal-500);"></div>
+          {% endif %}
+          {{ form.profile_photo }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bio</label>
+          {{ form.bio }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Skills</label>
+          {{ form.skills }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Details</label>
+          {{ form.contact_details }}
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px;">
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save Changes</button>
+          <a href="/accounts/profile/" class="btn btn-outline"><i class="bi bi-x"></i> Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

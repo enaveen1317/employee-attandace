@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Run Auto-Absent Job — MCC-MRF{% endblock %}
+{% block page_title %}Auto-Absent Trigger{% endblock %}
+{% block page_subtitle %}Mark all employees who have not checked in as Absent{% endblock %}
+
+{% block content %}
+<div style="max-width: 640px; margin: 0 auto;">
+
+  <!-- Info Banner -->
+  <div class="card card-glass" style="margin-bottom: var(--space-6); border-left: 4px solid var(--warning);">
+    <div class="card-body" style="display:flex; align-items:flex-start; gap: 16px;">
+      <div style="font-size: 36px; flex-shrink:0;">⏰</div>
+      <div>
+        <div style="font-size: 16px; font-weight: 800; color: var(--text-1); margin-bottom: 6px;">
+          Auto-Absent Rules
+        </div>
+        <div style="font-size: 13px; color: var(--text-2); line-height: 1.7;">
+          <div>✅ <strong>Present</strong> — Check-in before <strong>10:00 AM</strong></div>
+          <div>🕙 <strong>Late</strong> — Check-in between <strong>10:00 AM – 10:30 AM</strong></div>
+          <div>❌ <strong>Absent</strong> — No check-in by <strong>10:30 AM</strong> (auto-marked)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Card -->
+  <div class="card" style="margin-bottom: var(--space-6);">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="bi bi-person-x" style="color: var(--danger);"></i>
+        Employees Without Attendance Today
+      </div>
+      <span class="badge {% if pending_count > 0 %}badge-danger{% else %}badge-success{% endif %}" style="font-size: 14px; padding: 6px 14px;">
+        {{ pending_count }} employee{{ pending_count|pluralize }}
+      </span>
+    </div>
+    <div class="card-body">
+      {% if pending_employees %}
+        <p style="font-size: 13px; color: var(--text-2); margin-bottom: var(--space-4);">
+          The following <strong>{{ pending_count }}</strong> employee(s) have <strong>not checked in</strong> today ({{ today }}) and will be marked <span style="color:var(--danger); font-weight:700;">Absent</span>:
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: var(--space-5);">
+          {% for emp in pending_employees %}
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--danger-l); border: 1px solid rgba(239,68,68,0.2); border-radius: 10px;">
+            <img src="https://api.dicebear.com/7.x/initials/svg?seed={{ emp.full_name }}&radius=50"
+                 style="width: 32px; height: 32px; border-radius: 50%;" alt="{{ emp.full_name }}">
+            <div>
+              <div style="font-size: 13px; font-weight: 700; color: var(--text-1);">{{ emp.full_name }}</div>
+              <div style="font-size: 11px; color: var(--text-3);">{{ emp.get_role_display }} · {{ emp.email }}</div>
+            </div>
+            <span class="badge badge-danger" style="margin-left: auto;">Will be Absent</span>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state" style="padding: var(--space-6) 0;">
+          <div style="font-size: 48px; margin-bottom: 12px;">🎉</div>
+          <div class="empty-text">All employees accounted for!</div>
+          <div class="empty-sub">Every active employee already has an attendance record for today.</div>
+        </div>
+      {% endif %}
+
+      <!-- Action Buttons -->
+      <form method="POST" style="display: flex; gap: 12px; margin-top: var(--space-4);">
+        {% csrf_token %}
+        {% if pending_count > 0 %}
+        <button type="submit" class="btn btn-danger btn-lg" style="flex: 1;">
+          <i class="bi bi-person-x-fill"></i>
+          Mark {{ pending_count }} Employee{{ pending_count|pluralize }} as Absent Now
+        </button>
+        {% else %}
+        <button type="submit" class="btn btn-outline btn-lg" style="flex: 1;" disabled>
+          <i class="bi bi-check2-circle"></i>
+          Nothing to Mark
+        </button>
+        {% endif %}
+        <a href="{% url 'attendance:list' %}" class="btn btn-outline btn-lg">
+          <i class="bi bi-arrow-left"></i>
+          Cancel
+        </a>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scheduler Status -->
+  <div class="card card-glass" style="border-left: 4px solid var(--accent);">
+    <div class="card-body" style="display: flex; align-items: center; gap: 14px;">
+      <i class="bi bi-clock-history" style="font-size: 24px; color: var(--accent);"></i>
+      <div>
+        <div style="font-size: 13px; font-weight: 700; color: var(--text-1);">Automatic Schedule</div>
+        <div style="font-size: 12px; color: var(--text-2);">
+          This job runs <strong>automatically every weekday at 10:30 AM IST</strong> via the background scheduler.
+          Use this button only if you need to trigger it manually.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

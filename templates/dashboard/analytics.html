@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Team Performance Analytics — WorkTracker{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Performance Overview (Last 30 Days)</div>
+  </div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      
+      <!-- Attendance Chart -->
+      <div style="padding:20px;background:rgba(255,255,255,.02);border-radius:8px;">
+        <h3 style="text-align:center;font-size:16px;margin-bottom:16px;">Attendance Rate</h3>
+        <div style="position:relative;height:250px;width:100%;">
+          <canvas id="attendanceChart"></canvas>
+        </div>
+      </div>
+      
+      <!-- Tasks Chart -->
+      <div style="padding:20px;background:rgba(255,255,255,.02);border-radius:8px;">
+        <h3 style="text-align:center;font-size:16px;margin-bottom:16px;">Task Completion</h3>
+        <div style="position:relative;height:250px;width:100%;">
+          <canvas id="tasksChart"></canvas>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Attendance Chart
+  const ctxAtt = document.getElementById('attendanceChart').getContext('2d');
+  new Chart(ctxAtt, {
+    type: 'doughnut',
+    data: {
+      labels: ['Present', 'Absent'],
+      datasets: [{
+        data: [{{ present_count }}, {{ absent_count }}],
+        backgroundColor: ['#10b981', '#ef4444'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#94a3b8' }
+        }
+      }
+    }
+  });
+
+  // Tasks Chart
+  const ctxTask = document.getElementById('tasksChart').getContext('2d');
+  new Chart(ctxTask, {
+    type: 'doughnut',
+    data: {
+      labels: ['Completed', 'Pending'],
+      datasets: [{
+        data: [{{ completed_tasks }}, {{ pending_tasks }}],
+        backgroundColor: ['#3b82f6', '#f59e0b'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: '#94a3b8' }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

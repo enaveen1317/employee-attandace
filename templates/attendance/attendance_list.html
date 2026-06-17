@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Attendance Log — WorkTracker{% endblock %}
+{% block nav_attendance %}active{% endblock %}
+{% block page_title %}Attendance Log{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:16px;">
+    <form method="get" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+      <div>
+        <label class="form-label">Date</label>
+        <input type="date" name="date" class="form-control" value="{{ filter_date|date:'Y-m-d' }}" style="width:180px;">
+      </div>
+      {% if user.is_owner or user.is_team_leader %}
+      <div>
+        <label class="form-label">Employee</label>
+        <select name="employee" class="form-select" style="width:200px;">
+          <option value="">All Employees</option>
+          {% for emp in employees %}
+          <option value="{{ emp.pk }}" {% if employee_filter == emp.pk|stringformat:"s" %}selected{% endif %}>{{ emp.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Filter</button>
+      <a href="/attendance/" class="btn btn-outline"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+      {% if user.is_owner or user.is_team_leader %}
+      <a href="/reports/export/attendance/pdf/?date={{ filter_date|date:'Y-m-d' }}" class="btn btn-danger btn-sm" style="margin-left:auto;">
+        <i class="bi bi-file-pdf"></i> Export PDF
+      </a>
+      <a href="/reports/export/attendance/excel/?date={{ filter_date|date:'Y-m-d' }}" class="btn btn-success btn-sm">
+        <i class="bi bi-file-earmark-excel"></i> Export Excel
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+{% if records %}
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Employee</th>
+        <th>Position</th>
+        <th>Check In</th>
+        <th>Check Out</th>
+        <th>Duration</th>
+        <th>Status</th>
+        <th>Notes</th>
+        {% if user.is_owner or user.is_team_leader %}
+        <th style="text-align:right;">Actions</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td style="color:var(--navy-600);vertical-align:middle;">{{ forloop.counter }}</td>
+        <td style="vertical-align:middle;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="emp-photo-placeholder" style="width:28px;height:28px;font-size:11px;border:none;flex-shrink:0;">{{ record.employee.full_name|first|upper }}</div>
+            <span style="font-weight:600;color:#fff;">{{ record.employee.full_name }}</span>
+          </div>
+        </td>
+        <td style="color:var(--navy-500);vertical-align:middle;">{{ record.employee.position|default:"—" }}</td>
+        <td style="font-weight:600;color:{% if record.status == 'late' %}var(--amber-500){% else %}var(--green-500){% endif %};vertical-align:middle;">
+          {{ record.check_in_time|time:"g:i A"|default:"—" }}
+        </td>
+        <td style="vertical-align:middle;">{{ record.check_out_time|time:"g:i A"|default:"—" }}</td>
+        <td style="color:var(--navy-400);vertical-align:middle;">{{ record.duration }}</td>
+        <td style="vertical-align:middle;">
+          <span class="badge {{ record.get_status_badge_class }}">
+            <span class="status-ring ring-{{ record.status }}"></span>
+            {{ record.get_status_display }}
+          </span>
+        </td>
+        <td style="color:var(--navy-500);font-size:12px;vertical-align:middle;">{{ record.notes|default:"—"|truncatechars:40 }}</td>
+        {% if user.is_owner or user.is_team_leader %}
+        <td style="text-align:right;vertical-align:middle;">
+          <a href="/attendance/{{ record.pk }}/delete/" class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:11px;" title="Delete Record">
+            <i class="bi bi-trash"></i>
+          </a>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📅</div>
+  <div class="empty-text">No attendance records for {{ filter_date|date:"F j, Y" }}</div>
+</div>
+{% endif %}
+{% endblock %}

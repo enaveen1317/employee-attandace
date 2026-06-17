@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Task Board — WorkTracker{% endblock %}
+{% block nav_tasks %}active{% endblock %}
+{% block page_title %}Task Board{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap;">
+  <form method="get" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <select name="status" class="form-select" style="width:160px;" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for val, label in status_choices %}
+      <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="priority" class="form-select" style="width:140px;" onchange="this.form.submit()">
+      <option value="">All Priorities</option>
+      {% for val, label in priority_choices %}
+      <option value="{{ val }}" {% if priority_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if status_filter or priority_filter %}
+    <a href="/tasks/" class="btn btn-outline btn-sm"><i class="bi bi-x"></i> Clear</a>
+    {% endif %}
+  </form>
+  {% if user.is_team_leader or user.is_owner %}
+  <a href="/tasks/create/" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Assign New Task
+  </a>
+  {% endif %}
+</div>
+
+{% if tasks %}
+<div style="display:flex;flex-direction:column;gap:10px;">
+  {% for task in tasks %}
+  <a href="/tasks/{{ task.pk }}/" style="text-decoration:none;">
+    <div style="background:var(--navy-900);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius-md);padding:18px 20px;display:flex;align-items:center;gap:16px;transition:all .2s;{% if task.is_overdue %}border-left:3px solid var(--red-500);{% else %}border-left:3px solid transparent;{% endif %}"
+         onmouseover="this.style.borderColor='rgba(14,165,233,.4)';this.style.transform='translateX(4px)'"
+         onmouseout="this.style.borderColor='{% if task.is_overdue %}var(--red-500){% else %}rgba(255,255,255,.06){% endif %}';this.style.transform='none'">
+
+      <!-- Priority Indicator -->
+      <div style="width:10px;height:10px;border-radius:50%;background:{% if task.priority == 'high' %}var(--red-500){% elif task.priority == 'medium' %}var(--amber-500){% else %}var(--green-500){% endif %};flex-shrink:0;box-shadow:0 0 8px {% if task.priority == 'high' %}rgba(239,68,68,.5){% elif task.priority == 'medium' %}rgba(245,158,11,.5){% else %}rgba(16,185,129,.5){% endif %};"></div>
+
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
+          <span style="font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ task.title }}</span>
+          {% if task.is_overdue %}<span class="badge badge-danger" style="flex-shrink:0;"><i class="bi bi-exclamation-triangle"></i> Overdue</span>{% endif %}
+        </div>
+        <div style="font-size:12px;color:var(--navy-400);">{{ task.description|truncatechars:100 }}</div>
+        <div style="display:flex;gap:16px;margin-top:6px;font-size:11px;color:var(--navy-600);">
+          <span><i class="bi bi-person"></i> {{ task.assigned_to.full_name }}</span>
+          <span><i class="bi bi-person-badge"></i> by {{ task.assigned_by.full_name }}</span>
+          <span><i class="bi bi-calendar3"></i> Due: {{ task.expected_completion_date }}</span>
+          {% if task.github_link %}<span><i class="bi bi-github"></i> GitHub</span>{% endif %}
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">
+        <span class="badge {{ task.get_status_badge_class }}">{{ task.get_status_display }}</span>
+        <span class="badge {{ task.get_priority_badge_class }}">{{ task.get_priority_display }}</span>
+        <div style="width:100px; margin-top:4px;">
+          <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--navy-400); margin-bottom:2px;">
+            <span>Progress</span>
+            <span>{{ task.progress }}%</span>
+          </div>
+          <div style="width:100%; height:4px; background:rgba(255,255,255,.1); border-radius:2px; overflow:hidden;">
+            <div style="height:100%; width:{{ task.progress }}%; background:var(--teal-500);"></div>
+          </div>
+        </div>
+        {% if task.updates.count %}
+        <span style="font-size:11px;color:var(--navy-600);"><i class="bi bi-chat-left-text"></i> {{ task.updates.count }} update{{ task.updates.count|pluralize }}</span>
+        {% endif %}
+        {% if user.is_team_leader or user.is_owner %}
+        <a href="/tasks/{{ task.pk }}/delete/" class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:11px;margin-top:4px;" title="Delete Task" onclick="event.stopPropagation();">
+          <i class="bi bi-trash"></i> Delete
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📋</div>
+  <div class="empty-text">No tasks found</div>
+  <div class="empty-sub">{% if user.is_team_leader or user.is_owner %}Assign a task to get started{% else %}No tasks have been assigned to you yet{% endif %}</div>
+  {% if user.is_team_leader or user.is_owner %}
+  <a href="/tasks/create/" class="btn btn-primary" style="margin-top:16px;">
+    <i class="bi bi-plus-circle"></i> Assign First Task
+  </a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

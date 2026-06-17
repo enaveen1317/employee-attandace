@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block title %}Calendar View — WorkTracker{% endblock %}
+{% block page_title %}My Calendar{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+<style>
+  #calendar {
+    background: transparent !important;
+    padding: 10px;
+  }
+  .fc {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  }
+  
+  /* Grid and Borders */
+  .fc-theme-standard td, 
+  .fc-theme-standard th,
+  .fc-theme-standard .fc-scrollgrid {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+  }
+  .fc-theme-standard .fc-scrollgrid {
+    border-radius: 14px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  
+  /* Header Title */
+  .fc .fc-toolbar-title {
+    font-size: 1.6rem !important;
+    font-weight: 800 !important;
+    color: #f8fafc !important;
+    letter-spacing: -0.025em;
+  }
+  
+  /* Days of week header */
+  .fc .fc-col-header-cell {
+    background: rgba(15, 23, 42, 0.65) !important;
+  }
+  .fc-col-header-cell-cushion {
+    color: #94a3b8 !important;
+    font-weight: 700 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 14px 0 !important;
+    display: inline-block;
+  }
+  
+  /* Day cells & numbers */
+  .fc-daygrid-day-number {
+    color: #cbd5e1 !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    padding: 10px 14px !important;
+    text-decoration: none !important;
+  }
+  .fc-daygrid-day-number:hover {
+    color: var(--primary) !important;
+  }
+  .fc-day-other .fc-daygrid-day-number {
+    color: #475569 !important;
+    opacity: 0.6;
+  }
+  .fc-daygrid-day-top {
+    flex-direction: row !important;
+  }
+  
+  /* Highlight current day */
+  .fc-day-today {
+    background: rgba(59, 130, 246, 0.06) !important;
+  }
+  .fc-day-today .fc-daygrid-day-number {
+    color: #3b82f6 !important;
+    background: rgba(59, 130, 246, 0.14) !important;
+    border-radius: 6px;
+    padding: 4px 10px !important;
+    margin-top: 6px;
+    margin-left: 6px;
+    font-weight: 800 !important;
+  }
+  
+  /* Buttons styling */
+  .fc .fc-button {
+    font-family: inherit;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: #cbd5e1 !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    text-transform: capitalize;
+  }
+  .fc .fc-button:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    transform: translateY(-1px);
+  }
+  .fc .fc-button:focus, .fc .fc-button:active {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  .fc .fc-button-active {
+    background: linear-gradient(135deg, #3b82f6, #06b6d4) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.3) !important;
+  }
+  .fc .fc-button-primary:disabled {
+    background: rgba(255, 255, 255, 0.01) !important;
+    border-color: rgba(255, 255, 255, 0.04) !important;
+    color: #475569 !important;
+    opacity: 0.5;
+  }
+  
+  /* Events */
+  .fc-daygrid-event {
+    margin-top: 5px !important;
+    margin-left: 6px !important;
+    margin-right: 6px !important;
+    border-radius: 6px !important;
+    padding: 5px 10px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.1px;
+    border: none !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+  }
+  .fc-daygrid-event:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    filter: brightness(1.1);
+  }
+  .fc-event-title-container {
+    padding: 0 !important;
+  }
+  
+  /* Month Grid Cell Hover */
+  .fc-daygrid-day {
+    transition: background 0.15s ease;
+  }
+  .fc-daygrid-day:hover {
+    background: rgba(255, 255, 255, 0.015);
+  }
+  
+  /* Extra styling tweaks to match the theme */
+  .fc-theme-standard .fc-list {
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    background: rgba(15, 23, 42, 0.2) !important;
+    border-radius: 12px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="padding: 24px; background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 16px;">
+  <div id="calendar"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var events = {{ events_json|safe }};
+    
+    // Map event colors to clean modern glassmorphic look
+    events.forEach(function(ev) {
+      if (ev.color === '#ef4444') {
+        ev.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+        ev.textColor = '#ef4444';
+        ev.borderColor = 'rgba(239, 68, 68, 0.3)';
+      } else if (ev.color === '#10b981') {
+        ev.backgroundColor = 'rgba(16, 185, 129, 0.15)';
+        ev.textColor = '#10b981';
+        ev.borderColor = 'rgba(16, 185, 129, 0.3)';
+      } else if (ev.color === '#f59e0b') {
+        ev.backgroundColor = 'rgba(245, 158, 11, 0.15)';
+        ev.textColor = '#f59e0b';
+        ev.borderColor = 'rgba(245, 158, 11, 0.3)';
+      }
+    });
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'dayGridMonth',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay'
+      },
+      events: events,
+      eventTimeFormat: {
+        hour: 'numeric',
+        minute: '2-digit',
+        meridiem: 'short'
+      }
+    });
+    calendar.render();
+  });
+</script>
+{% endblock %}

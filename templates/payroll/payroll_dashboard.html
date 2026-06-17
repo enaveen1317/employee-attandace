@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Payroll — WorkTracker{% endblock %}
+{% block page_title %}Payroll{% endblock %}
+{% block page_subtitle %}Manage salary slips and payments{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Salary Slips</div>
+  </div>
+  <div class="card-body" style="padding: 0;">
+    <table class="table" style="width:100%; border-collapse:collapse;">
+      <thead>
+        <tr style="border-bottom:1px solid rgba(255,255,255,.06); background:rgba(255,255,255,.02); text-align:left; font-size:13px; color:var(--navy-400);">
+          <th style="padding:16px;">Employee</th>
+          <th style="padding:16px;">Month</th>
+          <th style="padding:16px;">Net Pay</th>
+          <th style="padding:16px;">Status</th>
+          <th style="padding:16px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payslip in payslips %}
+        <tr style="border-bottom:1px solid rgba(255,255,255,.04); font-size:14px;">
+          <td style="padding:16px;">
+            <div style="font-weight:600; color:#fff;">{{ payslip.employee.full_name }}</div>
+          </td>
+          <td style="padding:16px; color:var(--navy-300);">{{ payslip.month|date:"F Y" }}</td>
+          <td style="padding:16px; color:var(--teal-400); font-weight:600;">${{ payslip.net_pay }}</td>
+          <td style="padding:16px;">
+            <span class="badge {% if payslip.is_paid %}badge-success{% else %}badge-warning{% endif %}">
+              {% if payslip.is_paid %}Paid{% else %}Pending{% endif %}
+            </span>
+          </td>
+          <td style="padding:16px;">
+            <a href="{% url 'payslip_pdf' payslip.pk %}" target="_blank" class="btn btn-outline btn-sm">
+              <i class="bi bi-file-pdf"></i> View / Download
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" style="padding:40px; text-align:center; color:var(--navy-500);">
+            No payslips found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

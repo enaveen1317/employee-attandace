@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Mark Attendance — WorkTracker{% endblock %}
+{% block nav_mark %}active{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+{% block page_subtitle %}{{ today|date:"l, F j, Y" }}{% endblock %}
+
+{% block content %}
+<div style="max-width:520px;margin:0 auto;">
+  <div class="card" style="border-radius: 32px; padding: 32px; position: relative; overflow: hidden; text-align: center;">
+
+    <!-- Live Clock -->
+    <div style="position: relative; z-index: 1; margin-bottom: 30px;">
+      <div class="clock-time" id="liveClock" style="font-size: 3.5rem; font-weight: 800; color: var(--primary-d); letter-spacing: -2px; line-height: 1.2;">00:00:00</div>
+      <div class="clock-date" id="liveDate" style="font-size: 1.1rem; color: var(--text-2); font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">Loading...</div>
+    </div>
+
+    {% if record.check_in_time and record.check_out_time %}
+    <!-- Already checked out -->
+    <div style="background: var(--success-l); border-radius: 20px; padding: 24px; margin-bottom: 24px;">
+      <div style="width: 64px; height: 64px; background: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: var(--shadow-sm);">
+        <i class="bi bi-check-lg" style="font-size: 32px; color: white;"></i>
+      </div>
+      <div style="font-size: 18px; font-weight: 700; color: var(--text-1); margin-bottom: 4px;">Work Day Complete!</div>
+      <div style="font-size: 14px; color: var(--text-2);">You have successfully checked in and out today.</div>
+    </div>
+    
+    <div style="background: var(--bg-2); border-radius: 20px; padding: 20px;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center;">
+        <span style="color: var(--text-2); font-size: 14px; display: flex; align-items: center; gap: 8px;"><i class="bi bi-box-arrow-in-right" style="color: var(--primary);"></i> Check In</span>
+        <span style="color: var(--text-1); font-weight: 600; font-size: 15px;">{{ record.check_in_time|time:"g:i A" }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center;">
+        <span style="color: var(--text-2); font-size: 14px; display: flex; align-items: center; gap: 8px;"><i class="bi bi-box-arrow-left" style="color: var(--danger);"></i> Check Out</span>
+        <span style="color: var(--text-1); font-weight: 600; font-size: 15px;">{{ record.check_out_time|time:"g:i A" }}</span>
+      </div>
+      <div style="height: 1px; background: var(--border); margin: 12px 0;"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="color: var(--text-2); font-size: 14px;">Total Duration</span>
+        <span style="color: var(--success); font-weight: 800; font-size: 16px;">{{ record.duration }}</span>
+      </div>
+    </div>
+
+    {% elif record.check_in_time %}
+    <!-- Checked in, not out yet -->
+    <div style="background: var(--bg-2); border-radius: 20px; padding: 20px; margin-bottom: 24px; position: relative; z-index: 1;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 40px; height: 40px; background: var(--primary-l); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary);">
+            <i class="bi bi-box-arrow-in-right" style="font-size: 20px;"></i>
+          </div>
+          <div style="text-align: left;">
+            <div style="font-size: 12px; color: var(--text-2); text-transform: uppercase; letter-spacing: 1px;">Checked In At</div>
+            <div style="font-size: 16px; font-weight: 800; color: var(--text-1);">{{ record.check_in_time|time:"g:i A" }}</div>
+          </div>
+        </div>
+        <span class="badge {{ record.get_status_badge_class }}" style="padding: 6px 12px; border-radius: 20px; font-weight: 600;">{{ record.get_status_display }}</span>
+      </div>
+      
+      <div style="background: var(--warning-l); border-radius: 12px; padding: 12px; display: flex; align-items: flex-start; gap: 12px; text-align: left;">
+        <i class="bi bi-exclamation-circle" style="color: var(--warning); margin-top: 2px;"></i>
+        <div style="font-size: 13px; color: var(--text-2); line-height: 1.5;">
+          Please remember to submit your <a href="/reports/submit/" style="color: var(--warning); text-decoration: underline; font-weight: 700;">daily report</a> before checking out.
+        </div>
+      </div>
+    </div>
+
+    <form method="post" onsubmit="return confirm('Are you sure you want to check out for the day? This cannot be undone.');">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="check_out">
+      <button type="submit" id="checkOutBtn" class="btn btn-danger" style="width: 100%; padding: 16px; font-size: 18px; font-weight: 700; border-radius: 20px; justify-content: center; box-shadow: var(--shadow-sm);">
+        <i class="bi bi-box-arrow-left"></i> Check Out Now
+      </button>
+    </form>
+
+    {% else %}
+    <!-- Not checked in yet -->
+    <div style="background: var(--bg-2); border-radius: 20px; padding: 16px; margin-bottom: 24px;">
+      <div style="font-size: 14px; color: var(--text-2); margin-bottom: 4px;">
+        <i class="bi bi-info-circle" style="color: var(--primary);"></i> Check-in before <strong style="color: var(--text-1);">{{ office_start|time:"g:i A" }}</strong>
+      </div>
+      <div style="font-size: 12px; color: var(--text-3);">
+        Arrivals after {{ late_time|time:"g:i A" }} marked as late.
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <form method="post" onsubmit="setTimeout(() => { document.getElementById('checkInBtn').disabled = true; document.getElementById('checkInBtn').innerHTML = '<i class=\'bi bi-hourglass-split\'></i> Recording...'; }, 50);">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="check_in">
+        <button type="submit" id="checkInBtn" class="btn btn-primary" style="width: 100%; padding: 18px; font-size: 18px; font-weight: 800; border-radius: 20px; justify-content: center;" {% if record.check_in_time %}disabled{% endif %}>
+          <i class="bi bi-fingerprint" style="font-size: 24px;"></i> 
+          <span>Automatic Check In</span>
+        </button>
+      </form>
+
+      <div style="display: flex; align-items: center; gap: 12px; margin: 4px 0;">
+        <div style="height: 1px; background: var(--border); flex: 1;"></div>
+        <span style="font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px;">Or Use Biometrics</span>
+        <div style="height: 1px; background: var(--border); flex: 1;"></div>
+      </div>
+      
+      <div style="display: flex; gap: 12px;">
+        <a href="{% url 'attendance:qr_scan' %}" class="btn btn-outline" style="flex: 1; padding: 14px; border-radius: 16px; justify-content: center;">
+          <i class="bi bi-qr-code-scan" style="color: var(--primary);"></i> QR Code
+        </a>
+        <a href="{% url 'attendance:face_scan' %}" class="btn btn-outline" style="flex: 1; padding: 14px; border-radius: 16px; justify-content: center;">
+          <i class="bi bi-person-bounding-box" style="color: var(--purple);"></i> Face ID
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Leave option -->
+  {% if not record.check_in_time %}
+  <div style="text-align: center; margin-top: 24px; background: var(--card); border-radius: 20px; padding: 20px; box-shadow: var(--shadow-sm);">
+    <div style="color: var(--text-2); font-size: 14px; margin-bottom: 12px; font-weight: 500;">Working from home or need time off?</div>
+    <a href="/attendance/leave/" class="btn btn-outline" style="border-radius: 12px;">
+      <i class="bi bi-envelope-paper" style="color: var(--primary);"></i> Submit Leave Request
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('liveClock').textContent = h + ':' + m + ':' + s;
+  document.getElementById('liveDate').textContent = now.toLocaleDateString('en-IN', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+{% endblock %}

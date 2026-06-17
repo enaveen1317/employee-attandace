@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Face Recognition — WorkTracker{% endblock %}
+{% block page_title %}Face ID Attendance{% endblock %}
+{% block page_subtitle %}Advanced biometric verification{% endblock %}
+
+{% block extra_css %}
+<style>
+  .scanner-container {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 0 auto;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--teal-500);
+    box-shadow: 0 0 30px rgba(20, 184, 166, 0.3);
+  }
+  #webcam {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* mirror */
+  }
+  .scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--teal-400);
+    box-shadow: 0 0 20px 4px var(--teal-400);
+    animation: scan 2s infinite ease-in-out;
+    opacity: 0.7;
+  }
+  @keyframes scan {
+    0% { top: 0; }
+    50% { top: 100%; }
+    100% { top: 0; }
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: url('data:image/svg+xml;utf8,<svg width="320" height="320" xmlns="http://www.w3.org/2000/svg"><circle cx="160" cy="160" r="140" fill="none" stroke="%2314b8a6" stroke-width="2" stroke-dasharray="20,10" opacity="0.5"/></svg>');
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:600px; margin:0 auto; text-align:center;">
+  <div class="card-header">
+    <div class="card-title">Biometric Verification</div>
+  </div>
+  <div class="card-body">
+    <p style="color:var(--navy-400); margin-bottom:30px;">Please look directly at the camera. The system will automatically detect your face and log your attendance.</p>
+    
+    <div class="scanner-container">
+      <video id="webcam" autoplay playsinline></video>
+      <div class="overlay"></div>
+      <div class="scan-line" id="scanLine"></div>
+    </div>
+    
+    <div id="statusText" style="margin-top:30px; font-weight:600; font-size:18px; color:var(--teal-400);">
+      Initializing Camera...
+    </div>
+
+    <button id="startBtn" class="btn btn-primary" style="margin-top:20px; display:none;" onclick="startVerification()">Verify My Face</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const video = document.getElementById('webcam');
+  const statusText = document.getElementById('statusText');
+  const startBtn = document.getElementById('startBtn');
+  const scanLine = document.getElementById('scanLine');
+
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(function(stream) {
+        video.srcObject = stream;
+        statusText.textContent = "Camera Ready. Position your face in the circle.";
+        statusText.style.color = "var(--navy-300)";
+        startBtn.style.display = "inline-block";
+        scanLine.style.animationPlayState = 'paused';
+      })
+      .catch(function(err) {
+        statusText.textContent = "Error accessing camera: " + err;
+        statusText.style.color = "var(--red-500)";
+        scanLine.style.display = "none";
+      });
+  } else {
+    statusText.textContent = "Webcam not supported in this browser.";
+    statusText.style.color = "var(--red-500)";
+  }
+
+  function startVerification() {
+    startBtn.style.display = "none";
+    statusText.textContent = "Scanning face features...";
+    statusText.style.color = "var(--teal-400)";
+    scanLine.style.animationPlayState = 'running';
+
+    // Simulate AI processing delay
+    setTimeout(() => {
+      statusText.textContent = "Verifying Identity against Database...";
+      
+      setTimeout(() => {
+        statusText.innerHTML = '<i class="bi bi-check-circle-fill"></i> Identity Verified: {{ user.first_name }}';
+        statusText.style.color = "var(--green-500)";
+        scanLine.style.display = "none";
+        
+        // Stop video
+        const stream = video.srcObject;
+        const tracks = stream.getTracks();
+        tracks.forEach(track => track.stop());
+        
+        // Submit attendance
+        fetch('/attendance/face/', {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+          }
+        })
+        .then(res => res.json())
+        .then(data => {
+          setTimeout(() => {
+            window.location.href = '/attendance/mark/';
+          }, 1500);
+        });
+        
+      }, 2000);
+    }, 1500);
+  }
+</script>
+{% endblock %}

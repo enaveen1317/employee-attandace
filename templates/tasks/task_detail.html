@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} — WorkTracker{% endblock %}
+{% block nav_tasks %}active{% endblock %}
+{% block page_title %}Task Details{% endblock %}
+{% block page_subtitle %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/tasks/">Tasks</a>
+  <span class="sep">/</span>
+  <span class="current">{{ task.title|truncatechars:40 }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+
+  <!-- Task Details + Updates -->
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-body" style="padding:24px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;">
+          <h2 style="font-size:20px;color:#fff;margin:0;">{{ task.title }}</h2>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            <span class="badge {{ task.get_priority_badge_class }}">{{ task.get_priority_display }}</span>
+            <span class="badge {{ task.get_status_badge_class }}">{{ task.get_status_display }}</span>
+            {% if task.is_overdue %}<span class="badge badge-danger"><i class="bi bi-exclamation-triangle"></i> Overdue</span>{% endif %}
+          </div>
+        </div>
+
+        <p style="color:var(--navy-300);font-size:14px;line-height:1.7;margin-bottom:20px;">{{ task.description }}</p>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;">
+          <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+            <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">ASSIGNED TO</div>
+            <div style="font-size:14px;font-weight:600;color:#fff;">{{ task.assigned_to.full_name }}</div>
+          </div>
+          <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+            <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">ASSIGNED BY</div>
+            <div style="font-size:14px;font-weight:600;color:var(--teal-400);">{{ task.assigned_by.full_name }}</div>
+          </div>
+          <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+            <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">ASSIGNED DATE</div>
+            <div style="font-size:14px;font-weight:600;color:#fff;">{{ task.assigned_date }}</div>
+          </div>
+          <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+            <div style="font-size:10px;color:var(--navy-600);margin-bottom:4px;">DUE DATE</div>
+            <div style="font-size:14px;font-weight:600;color:{% if task.is_overdue %}var(--red-500){% else %}#fff{% endif %};">{{ task.expected_completion_date }}</div>
+          </div>
+        </div>
+
+        {% if task.github_link %}
+        <a href="{{ task.github_link }}" target="_blank" class="btn btn-outline btn-sm">
+          <i class="bi bi-github"></i> View Repository
+        </a>
+        {% endif %}
+
+        {% if user.is_team_leader or user.is_owner %}
+        <a href="/tasks/{{ task.pk }}/edit/" class="btn btn-outline btn-sm" style="margin-left:8px;">
+          <i class="bi bi-pencil"></i> Edit Task
+        </a>
+        <a href="/tasks/{{ task.pk }}/delete/" class="btn btn-danger btn-sm" style="margin-left:8px;">
+          <i class="bi bi-trash"></i> Delete Task
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Progress Updates -->
+    <div class="section-header">
+      <h3 style="font-size:16px;font-weight:700;color:#fff;">
+        <i class="bi bi-chat-left-text" style="color:var(--teal-400);margin-right:6px;"></i>
+        Progress Updates ({{ updates.count }})
+      </h3>
+    </div>
+
+    {% if can_update %}
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-plus-circle" style="color:var(--green-500);"></i> Add Update</div>
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Work Note</label>
+            {{ form.note }}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Update Status</label>
+              {{ form.new_status }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Update Progress</label>
+              {{ form.new_progress }}
+            </div>
+            <div class="form-group">
+              <label class="form-label">Screenshot (optional)</label>
+              {{ form.screenshot }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Attachment (optional)</label>
+            {{ form.attachment }}
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-send"></i> Save Update
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if updates %}
+    <div class="timeline">
+      {% for update in updates %}
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-time">{{ update.timestamp|date:"M j, Y g:i A" }} · {{ update.updated_by.full_name }}</div>
+        <div class="timeline-content">
+          <div class="timeline-author">{{ update.updated_by.full_name }}</div>
+          {% if update.new_status %}
+          <div style="margin-bottom:6px;">
+            <span style="font-size:11px;color:var(--navy-600);">Status changed to </span>
+            <span class="badge badge-info" style="font-size:10px;">{{ update.get_new_status_display }}</span>
+          </div>
+          {% endif %}
+          {% if update.new_progress != None %}
+          <div style="margin-bottom:6px;">
+            <span style="font-size:11px;color:var(--navy-600);">Progress updated to </span>
+            <span class="badge badge-secondary" style="font-size:10px;">{{ update.new_progress }}%</span>
+          </div>
+          {% endif %}
+          <div class="timeline-note">{{ update.note }}</div>
+          {% if update.screenshot %}
+          <a href="{{ update.screenshot.url }}" target="_blank">
+            <img src="{{ update.screenshot.url }}" style="max-width:100%;border-radius:6px;margin-top:8px;border:1px solid rgba(255,255,255,.1);" alt="screenshot">
+          </a>
+          {% endif %}
+          {% if update.attachment %}
+          <a href="{{ update.attachment.url }}" target="_blank" class="btn btn-outline btn-sm" style="margin-top:8px;">
+            <i class="bi bi-paperclip"></i> Download Attachment
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:30px 20px;">
+      <div class="empty-icon" style="font-size:36px;">💬</div>
+      <div class="empty-text">No updates yet</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-info-circle" style="color:var(--teal-400);"></i> Quick Info</div>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px;padding:16px;">
+        <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+          <span style="font-size:12px;color:var(--navy-500);">Status</span>
+          <span class="badge {{ task.get_status_badge_class }}">{{ task.get_status_display }}</span>
+        </div>
+        <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+          <span style="font-size:12px;color:var(--navy-500);">Priority</span>
+          <span class="badge {{ task.get_priority_badge_class }}">{{ task.get_priority_display }}</span>
+        </div>
+        <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+          <span style="font-size:12px;color:var(--navy-500);">Updates</span>
+          <span style="font-size:13px;font-weight:600;color:#fff;">{{ updates.count }}</span>
+        </div>
+        <div class="status-display" style="border-radius:8px;background:rgba(255,255,255,.03);">
+          <span style="font-size:12px;color:var(--navy-500);">Created</span>
+          <span style="font-size:12px;color:var(--navy-300);">{{ task.created_at|date:"M j, Y" }}</span>
+        </div>
+        
+        <div style="margin-top:8px;border-top:1px solid rgba(255,255,255,.05);padding-top:16px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--navy-400);margin-bottom:6px;">
+            <span>Task Progress</span>
+            <span style="color:#fff;font-weight:600;">{{ task.progress }}%</span>
+          </div>
+          <div style="height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:{{ task.progress }}%;background:var(--teal-500);border-radius:3px;transition:width 0.3s ease;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

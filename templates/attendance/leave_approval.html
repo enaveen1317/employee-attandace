@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Leave Approvals — WorkTracker{% endblock %}
+{% block nav_leave_approval %}active{% endblock %}
+{% block page_title %}Leave Approvals{% endblock %}
+
+{% block content %}
+{% if pending_leaves %}
+<div style="display:flex;flex-direction:column;gap:16px;max-width:700px;">
+  {% for leave in pending_leaves %}
+  <div class="card">
+    <div class="card-body" style="padding:20px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="emp-photo-placeholder" style="width:48px;height:48px;font-size:18px;border:none;">{{ leave.employee.full_name|first|upper }}</div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:#fff;">{{ leave.employee.full_name }}</div>
+            <div style="font-size:12px;color:var(--navy-500);">{{ leave.employee.position }} · Submitted {{ leave.submitted_at|date:"M d, g:i A" }}</div>
+          </div>
+        </div>
+        <span class="badge badge-warning">Pending Review</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--navy-600);margin-bottom:3px;">LEAVE TYPE</div>
+          <div style="font-size:14px;font-weight:600;color:#fff;">{{ leave.get_leave_type_display }}</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--navy-600);margin-bottom:3px;">DATE</div>
+          <div style="font-size:14px;font-weight:600;color:#fff;">{{ leave.date }}{% if leave.end_date %} → {{ leave.end_date }}{% endif %}</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;">
+          <div style="font-size:10px;color:var(--navy-600);margin-bottom:3px;">EMPLOYEE EMAIL</div>
+          <div style="font-size:13px;font-weight:600;color:var(--teal-400);">{{ leave.employee.email|default:"—" }}</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,255,255,.04);border-radius:8px;padding:12px;margin-bottom:16px;">
+        <div style="font-size:11px;color:var(--navy-600);margin-bottom:5px;">REASON</div>
+        <div style="font-size:13px;color:var(--navy-300);">{{ leave.reason }}</div>
+      </div>
+
+      <form method="post" action="/attendance/leave/{{ leave.pk }}/review/">
+        {% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+          <div>
+            <label class="form-label">Decision</label>
+            <select name="status" class="form-select">
+              <option value="approved">✅ Approve</option>
+              <option value="rejected">❌ Reject</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Comment (optional)</label>
+            <input type="text" name="review_comment" class="form-control" placeholder="Add a note...">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle"></i> Submit Decision
+          </button>
+          <a href="/attendance/leave/{{ leave.pk }}/delete/" class="btn btn-danger" title="Delete Leave Request">
+            <i class="bi bi-trash"></i> Delete
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">✅</div>
+  <div class="empty-text">No pending leave requests!</div>
+  <div class="empty-sub">All leave requests have been reviewed.</div>
+</div>
+{% endif %}
+{% endblock %}

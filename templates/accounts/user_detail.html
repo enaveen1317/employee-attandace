@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.full_name }} — WorkTracker{% endblock %}
+{% block page_title %}Employee Profile{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;">
+
+  <!-- Profile Card -->
+  <div>
+    <div class="card" style="text-align:center;padding:28px;">
+      {% if profile_user.profile_photo %}
+        <img src="{{ profile_user.profile_photo.url }}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid var(--teal-500);margin:0 auto 16px;" alt="photo">
+      {% else %}
+        <div class="emp-photo-placeholder" style="width:100px;height:100px;font-size:36px;border-width:4px;margin:0 auto 16px;">{{ profile_user.full_name|first|upper }}</div>
+      {% endif %}
+      <h2 style="font-size:18px;margin-bottom:4px;">{{ profile_user.full_name }}</h2>
+      <div style="color:var(--navy-500);font-size:13px;margin-bottom:12px;">{{ profile_user.position|default:"—" }}</div>
+      <span class="badge {% if profile_user.role == 'owner' %}badge-purple{% elif profile_user.role == 'team_leader' %}badge-info{% else %}badge-secondary{% endif %}" style="margin-bottom:16px;">
+        {{ profile_user.get_role_display }}
+      </span>
+
+      <div style="display:flex;flex-direction:column;gap:6px;text-align:left;margin-top:8px;">
+        {% if profile_user.email %}
+        <div style="font-size:12px;color:var(--navy-400);">
+          <i class="bi bi-envelope" style="color:var(--teal-400);margin-right:6px;"></i>{{ profile_user.email }}
+        </div>
+        {% endif %}
+        {% if profile_user.phone %}
+        <div style="font-size:12px;color:var(--navy-400);">
+          <i class="bi bi-phone" style="color:var(--teal-400);margin-right:6px;"></i>{{ profile_user.phone }}
+        </div>
+        {% endif %}
+        {% if profile_user.department %}
+        <div style="font-size:12px;color:var(--navy-400);">
+          <i class="bi bi-building" style="color:var(--teal-400);margin-right:6px;"></i>{{ profile_user.department }}
+        </div>
+        {% endif %}
+        {% if profile_user.team_leader %}
+        <div style="font-size:12px;color:var(--navy-400);">
+          <i class="bi bi-person-badge" style="color:var(--teal-400);margin-right:6px;"></i>TL: {{ profile_user.team_leader.full_name }}
+        </div>
+        {% endif %}
+        {% if profile_user.date_joined_company %}
+        <div style="font-size:12px;color:var(--navy-400);">
+          <i class="bi bi-calendar" style="color:var(--teal-400);margin-right:6px;"></i>Joined: {{ profile_user.date_joined_company|date:"M j, Y" }}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if profile_user.bio %}
+      <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.04);border-radius:8px;font-size:12px;color:var(--navy-400);text-align:left;">
+        {{ profile_user.bio }}
+      </div>
+      {% endif %}
+
+      {% if user.is_owner %}
+      <a href="/accounts/users/{{ profile_user.pk }}/edit/" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;margin-top:16px;">
+        <i class="bi bi-pencil"></i> Edit Profile
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- History Tabs -->
+  <div>
+    <!-- Attendance History -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-calendar3" style="color:var(--teal-400);"></i> Attendance History</div>
+        <a href="/attendance/?employee={{ profile_user.pk }}" class="btn btn-outline btn-sm">Full Log</a>
+      </div>
+      <div class="card-body" style="padding:0;">
+        {% if attendance_records %}
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Check In</th><th>Check Out</th><th>Duration</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for rec in attendance_records %}
+            <tr>
+              <td style="color:#fff;font-weight:500;">{{ rec.date }}</td>
+              <td>{{ rec.check_in_time|time:"g:i A"|default:"—" }}</td>
+              <td>{{ rec.check_out_time|time:"g:i A"|default:"—" }}</td>
+              <td>{{ rec.duration }}</td>
+              <td><span class="badge {{ rec.get_status_badge_class }}">{{ rec.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div style="padding:20px;text-align:center;color:var(--navy-600);">No attendance records yet</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Tasks -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-kanban" style="color:var(--amber-500);"></i> Recent Tasks</div>
+        <a href="/tasks/?employee={{ profile_user.pk }}" class="btn btn-outline btn-sm">All Tasks</a>
+      </div>
+      <div class="card-body" style="padding:0;">
+        {% if tasks %}
+        <table class="data-table">
+          <thead><tr><th>Task</th><th>Priority</th><th>Status</th><th>Due</th></tr></thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td><a href="/tasks/{{ task.pk }}/" style="color:var(--teal-400);">{{ task.title|truncatechars:40 }}</a></td>
+              <td><span class="badge {{ task.get_priority_badge_class }}">{{ task.get_priority_display }}</span></td>
+              <td><span class="badge {{ task.get_status_badge_class }}">{{ task.get_status_display }}</span></td>
+              <td style="color:{% if task.is_overdue %}var(--red-500){% else %}var(--navy-400){% endif %};">{{ task.expected_completion_date }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div style="padding:20px;text-align:center;color:var(--navy-600);">No tasks found</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-file-earmark-text" style="color:var(--green-500);"></i> Recent EOD Reports</div>
+      </div>
+      <div class="card-body" style="padding:12px;">
+        {% if reports %}
+        {% for report in reports %}
+        <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:12px;margin-bottom:8px;">
+          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:6px;">{{ report.date|date:"F j, Y" }}</div>
+          <div style="font-size:12px;color:var(--navy-400);">
+            <strong style="color:var(--green-500);">Done:</strong> {{ report.tasks_completed|truncatechars:80 }}
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div style="padding:16px;text-align:center;color:var(--navy-600);">No reports submitted yet</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
